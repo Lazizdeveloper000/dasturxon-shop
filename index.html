@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dasturhonlar — uyingizga mos dasturxon</title>
+<meta name="description" content="Dasturhonlar — 1.1, 1.5, 1.8 va 2 metrli chiroyli dasturxonlar. Buyurtma bering.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ SOZLAMALAR ============ */
+:root{
+  --bg1:#05060a;--bg2:#141821;--bg3:#1e2230;
+  --w1:#ffffff;--w2:#d9dce6;--w3:#9aa0b4;
+  --gold1:#f5d78e;--gold2:#c99a4a;
+  --card:rgba(255,255,255,.04);--line:rgba(255,255,255,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:Inter,system-ui,sans-serif;color:var(--w2);min-height:100vh;
+  background:
+    radial-gradient(1200px 600px at 10% -10%,#2a2f45 0%,transparent 60%),
+    radial-gradient(900px 500px at 110% 20%,#3a2c18 0%,transparent 55%),
+    linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 50%,var(--bg1) 100%);
+  background-attachment:fixed;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+img{display:block;max-width:100%}
+.wrap{width:min(1200px,calc(100% - 32px));margin:auto}
+.wt{background:linear-gradient(180deg,var(--w1) 0%,var(--w3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gt{background:linear-gradient(90deg,var(--gold1),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:700}
+
+/* header */
+header{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);background:rgba(5,6,10,.65);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;justify-content:space-between;height:74px;gap:12px}
+.brand{font-family:"Playfair Display",serif;font-size:26px;display:flex;align-items:center;gap:10px}
+.mark{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold1),var(--gold2));color:#111;font-weight:700}
+.acts{display:flex;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:600;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.light{background:linear-gradient(180deg,#fff 0%,#cfd3de 100%);color:#0b0c10;box-shadow:0 8px 30px rgba(255,255,255,.12)}
+.gold{background:linear-gradient(135deg,var(--gold1),var(--gold2));color:#141008;box-shadow:0 8px 30px rgba(201,154,74,.3)}
+.ghost{border:1px solid var(--line);background:var(--card)}
+.badge{background:linear-gradient(135deg,var(--gold1),var(--gold2));color:#111;border-radius:20px;min-width:22px;padding:0 6px;font-size:12px;line-height:22px}
+
+/* hero */
+.hero{padding:80px 0 60px;text-align:center}
+.hero small{letter-spacing:4px;font-size:12px;color:var(--gold1)}
+.hero h1{font-size:clamp(38px,6vw,72px);line-height:1.1;margin:18px 0}
+.hero p{max-width:560px;margin:0 auto 30px;color:var(--w3);font-size:17px}
+
+/* sizes */
+.sizes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:30px}
+.sz{padding:10px 18px;border-radius:30px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.sz.on{background:linear-gradient(180deg,#fff,#cfd3de);color:#000;border-color:transparent}
+
+/* products */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px;padding-bottom:80px}
+.card{border-radius:20px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);transition:.25s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-6px);border-color:rgba(245,215,142,.4);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.ph{aspect-ratio:1/1;background:linear-gradient(135deg,#232838,#11131a);position:relative;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;transition:.4s}
+.card:hover .ph img{transform:scale(1.06)}
+.ph .tag{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);padding:4px 10px;border-radius:20px;font-size:12px;color:var(--gold1)}
+.noimg{width:100%;height:100%;display:grid;place-items:center;font-size:60px;opacity:.3}
+.info{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.info h3{font-size:21px}
+.info p{font-size:13px;color:var(--w3);flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.price{font-size:19px;font-weight:600}
+.empty{text-align:center;padding:60px 20px;color:var(--w3);grid-column:1/-1}
+
+/* modals */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:50;display:none}
+.ov.on{display:block}
+.drawer{position:fixed;top:0;right:0;height:100dvh;width:min(560px,100%);z-index:60;transform:translateX(100%);transition:.35s;background:linear-gradient(170deg,#1a1e2a,#07080c);border-left:1px solid var(--line);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:24px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:30px}
+.x{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:20px}
+.db{flex:1;overflow:auto;padding:24px}
+.df{padding:24px;border-top:1px solid var(--line)}
+.ci{display:grid;grid-template-columns:100px 1fr auto;gap:16px;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:14px;align-items:center}
+.ci img,.ci .noimg{width:100px;height:100px;border-radius:12px;object-fit:cover;background:#222;font-size:34px}
+.ci h4{font-size:17px;color:var(--w1)}
+.ci small{color:var(--w3)}
+.qty{display:flex;align-items:center;gap:10px;margin-top:10px}
+.qty button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:18px}
+.rm{color:#ff8a8a;font-size:13px;text-decoration:underline}
+.tot{display:flex;justify-content:space-between;font-size:22px;margin-bottom:16px;color:var(--w1)}
+.full{width:100%;font-size:17px;padding:16px}
+label{display:block;font-size:14px;margin:14px 0 6px;color:var(--w2)}
+input,select,textarea{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);outline:0}
+input:focus,select:focus,textarea:focus{border-color:var(--gold2)}
+select option{background:#14161d}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.95);opacity:0;pointer-events:none;z-index:70;width:min(520px,calc(100% - 24px));max-height:90dvh;overflow:auto;background:linear-gradient(170deg,#1c2030,#08090d);border:1px solid var(--line);border-radius:22px;padding:28px;transition:.25s}
+.modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.modal h2{font-size:28px;margin-bottom:6px}
+.err{color:#ff8a8a;font-size:13px;margin-top:8px;min-height:18px}
+.ok{text-align:center;padding:20px 0}
+.ok .big{font-size:60px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:linear-gradient(180deg,#fff,#d5d8e2);color:#000;padding:14px 22px;border-radius:14px;z-index:90;transition:.3s;font-weight:600}
+.toast.on{transform:translateX(-50%)}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line)}
+.tabs .on{background:linear-gradient(180deg,#fff,#cfd3de);color:#000}
+.al{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.al img,.al .noimg{width:56px;height:56px;border-radius:8px;object-fit:cover;font-size:20px}
+.al div{flex:1;font-size:14px}
+.ord{padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;font-size:14px;line-height:1.6}
+.prev{margin-top:10px;max-height:180px;border-radius:12px}
+footer{border-top:1px solid var(--line);padding:30px 0;text-align:center;color:var(--w3);font-size:13px}
+footer a{color:var(--w3);text-decoration:underline;cursor:pointer}
+@media(max-width:600px){.hd .brand span{display:none}.ci{grid-template-columns:70px 1fr}.ci img,.ci .noimg{width:70px;height:70px}.ci>.last{grid-column:1/-1;display:flex;justify-content:space-between}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap hd">
+  <div class="brand"><div class="mark">D</div><span class="wt">Dasturhonlar</span></div>
+  <div class="acts">
+    <button class="btn ghost" onclick="openAdmin()">🔐 Admin</button>
+    <button class="btn light" onclick="openCart()">🛒 Savat <span class="badge" id="cnt">0</span></button>
+  </div>
+</div></header>
+
+<section class="hero wrap">
+  <small>MILLIY · ZAMONAVIY · SIFATLI</small>
+  <h1><span class="wt">Uyingizga mos</span><br><span class="gt">chiroyli dasturxon</span></h1>
+  <p>1.1, 1.5, 1.8 va 2 metrli dasturxonlar. Tanlang, savatga qo'shing va uyingizga yetkazib beramiz.</p>
+  <a href="#katalog" class="btn gold">Mahsulotlarni ko'rish ↓</a>
+</section>
+
+<main class="wrap" id="katalog">
+  <div class="sizes" id="sizes"></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>© <span id="yr"></span> Dasturhonlar · <a onclick="openAdmin()">Admin</a></footer>
+
+<div class="ov" id="ov" onclick="closeAll()"></div>
+
+<!-- SAVAT -->
+<aside class="drawer" id="cart">
+  <div class="dh"><h2 class="wt">Savat</h2><button class="x" onclick="closeAll()">✕</button></div>
+  <div class="db" id="cartBody"></div>
+  <div class="df" id="cartFoot"></div>
+</aside>
+
+<!-- BUYURTMA -->
+<div class="modal" id="checkout">
+  <div id="coForm">
+    <h2 class="wt">Buyurtmani rasmiylashtirish</h2>
+    <p style="color:var(--w3);font-size:14px">Ma'lumotlaringizni kiriting, biz siz bilan bog'lanamiz.</p>
+    <label>Ismingiz</label><input id="cName" placeholder="Ismingiz">
+    <label>Telefon raqam</label><input id="cPhone" type="tel" value="+998 " maxlength="17">
+    <label>Manzil</label><textarea id="cAddr" rows="3" placeholder="Shahar, tuman, ko'cha, uy"></textarea>
+    <div class="err" id="cErr"></div>
+    <div class="tot" style="margin-top:10px;font-size:18px"><span>Jami:</span><b id="coTot"></b></div>
+    <button class="btn gold full" onclick="submitOrder()">✅ Buyurtma berish</button>
+    <button class="btn ghost full" style="margin-top:10px" onclick="closeAll()">Bekor qilish</button>
+  </div>
+  <div class="ok" id="coOk" style="display:none">
+    <div class="big">🎉</div><h2 class="wt">Rahmat!</h2>
+    <p style="color:var(--w3);margin:10px 0 20px">Buyurtmangiz qabul qilindi. Tez orada siz bilan bog'lanamiz.</p>
+    <button class="btn light full" onclick="closeAll()">Yopish</button>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="modal" id="admin">
+  <div id="aLogin">
+    <h2 class="wt">Admin kirish</h2>
+    <label>Parol</label><input id="aPass" type="password" placeholder="Parol" onkeydown="if(event.key==='Enter')login()">
+    <div class="err" id="aErr"></div>
+    <button class="btn gold full" onclick="login()">Kirish</button>
+  </div>
+  <div id="aPanel" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 class="wt">Admin panel</h2><button class="x" onclick="closeAll()">✕</button></div>
+    <div class="tabs"><button class="on" id="t1" onclick="tab(1)">Mahsulot qo'shish</button><button id="t2" onclick="tab(2)">Mahsulotlar</button><button id="t3" onclick="tab(3)">Buyurtmalar</button></div>
+    <div id="p1">
+      <label>Rasm</label><input type="file" accept="image/*" id="pImg" onchange="readImg(this)">
+      <img id="pPrev" class="prev" style="display:none">
+      <label>Nomi</label><input id="pName" placeholder="Masalan: Atlas dasturxon">
+      <label>O'lcham (metr)</label><select id="pSize"></select>
+      <label>Narxi (so'm)</label><input id="pPrice" type="number" placeholder="150000">
+      <label>Tavsif</label><textarea id="pDesc" rows="2" placeholder="Qisqacha"></textarea>
+      <div class="err" id="pErr"></div>
+      <button class="btn gold full" onclick="addProduct()">➕ Qo'shish</button>
+    </div>
+    <div id="p2" style="display:none"></div>
+    <div id="p3" style="display:none"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================================================
+   ADMIN PAROLI — shu yerni o'zingiz o'zgartiring:
+   =================================================== */
+const ADMIN_PASSWORD = "admin123";
+
+/* Dasturxon o'lchamlari — yangisini qo'shish uchun ro'yxatga yozing */
+const SIZES = ["1.1", "1.5", "1.8", "2"];
+
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString("ru-RU").replace(/,/g," ") + " so'm";
+const load = (k,d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
+const save = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+
+let products = load("dp_products", []);
+let cart = load("dp_cart", []);
+let filter = "all";
+let imgData = "";
+
+$("yr").textContent = new Date().getFullYear();
+$("pSize").innerHTML = SIZES.map(s=>`<option value="${s}">${s} m</option>`).join("");
+
+function toast(t){ const e=$("toast"); e.textContent=t; e.classList.add("on"); setTimeout(()=>e.classList.remove("on"),2000) }
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pic = (p,cls="") => p.img ? `<img src="${p.img}" alt="${esc(p.name)}">` : `<div class="noimg">🧺</div>`;
+
+function renderSizes(){
+  $("sizes").innerHTML = ["all",...SIZES].map(s=>`<button class="sz ${filter===s?'on':''}" onclick="filter='${s}';renderSizes();renderGrid()">${s==='all'?'Hammasi':s+' m'}</button>`).join("");
+}
+function renderGrid(){
+  const list = products.filter(p=>filter==="all"||p.size===filter);
+  $("grid").innerHTML = list.length ? list.map(p=>`
+    <div class="card">
+      <div class="ph">${pic(p)}<span class="tag">${p.size} m</span></div>
+      <div class="info">
+        <h3 class="wt">${esc(p.name)}</h3>
+        <p>${esc(p.desc||"")}</p>
+        <div class="row"><span class="price gt">${fmt(p.price)}</span>
+        <button class="btn light" onclick="addCart('${p.id}')">Savatga</button></div>
+      </div>
+    </div>`).join("")
+  : `<div class="empty"><div style="font-size:50px">🧺</div><p>Hozircha mahsulot yo'q. Admin orqali qo'shing.</p></div>`;
+}
+
+/* SAVAT */
+function addCart(id){
+  const it = cart.find(c=>c.id===id);
+  it ? it.q++ : cart.push({id,q:1});
+  save("dp_cart",cart); renderCart(); toast("Savatga qo'shildi ✓");
+}
+function chQ(id,d){ const it=cart.find(c=>c.id===id); if(!it)return; it.q+=d; if(it.q<1) cart=cart.filter(c=>c.id!==id); save("dp_cart",cart); renderCart() }
+function cartItems(){ return cart.map(c=>({...c,p:products.find(p=>p.id===c.id)})).filter(c=>c.p) }
+function total(){ return cartItems().reduce((s,c)=>s+c.p.price*c.q,0) }
+function renderCart(){
+  const items = cartItems();
+  $("cnt").textContent = items.reduce((s,c)=>s+c.q,0);
+  $("cartBody").innerHTML = items.length ? items.map(c=>`
+    <div class="ci">${pic(c.p)}
+      <div><h4>${esc(c.p.name)}</h4><small>${c.p.size} m · ${fmt(c.p.price)}</small>
+        <div class="qty"><button onclick="chQ('${c.id}',-1)">−</button><b>${c.q}</b><button onclick="chQ('${c.id}',1)">+</button></div></div>
+      <div class="last" style="text-align:right"><div class="price gt">${fmt(c.p.price*c.q)}</div><button class="rm" onclick="chQ('${c.id}',-999)">O'chirish</button></div>
+    </div>`).join("")
+  : `<div class="empty"><div style="font-size:60px">🛒</div><p>Savatingiz bo'sh</p></div>`;
+  $("cartFoot").innerHTML = items.length ? `<div class="tot"><span>Jami:</span><b class="gt">${fmt(total())}</b></div>
+    <button class="btn gold full" onclick="openCheckout()">Buyurtmani rasmiylashtirish →</button>` : "";
+}
+function openCart(){ closeAll(); $("ov").classList.add("on"); $("cart").classList.add("on") }
+function closeAll(){ ["ov","cart","checkout","admin"].forEach(i=>$(i).classList.remove("on")) }
+
+/* BUYURTMA */
+function openCheckout(){
+  closeAll(); $("ov").classList.add("on"); $("checkout").classList.add("on");
+  $("coForm").style.display=""; $("coOk").style.display="none"; $("cErr").textContent="";
+  $("coTot").textContent = fmt(total());
+}
+$("cPhone").addEventListener("input",e=>{
+  let d = e.target.value.replace(/\D/g,"");
+  if(!d.startsWith("998")) d = "998" + d.replace(/^9?9?8?/,"");
+  d = d.slice(0,12); const r=d.slice(3);
+  let out="+998"; if(r.length) out+=" "+r.slice(0,2); if(r.length>2) out+=" "+r.slice(2,5); if(r.length>5) out+=" "+r.slice(5,7); if(r.length>7) out+=" "+r.slice(7,9);
+  e.target.value = out;
+});
+function submitOrder(){
+  const name=$("cName").value.trim(), phone=$("cPhone").value.trim(), addr=$("cAddr").value.trim();
+  if(!name) return $("cErr").textContent="Ismingizni kiriting";
+  if(phone.replace(/\D/g,"").length!==12) return $("cErr").textContent="Telefon raqamni to'liq kiriting: +998 XX XXX XX XX";
+  if(addr.length<5) return $("cErr").textContent="Manzilni kiriting";
+  const orders = load("dp_orders",[]);
+  orders.unshift({name,phone,addr,date:new Date().toLocaleString(),total:total(),items:cartItems().map(c=>`${c.p.name} (${c.p.size} m) × ${c.q}`)});
+  save("dp_orders",orders);
+  cart=[]; save("dp_cart",cart); renderCart();
+  $("cName").value=""; $("cAddr").value=""; $("cPhone").value="+998 ";
+  $("coForm").style.display="none"; $("coOk").style.display="";
+}
+
+/* ADMIN */
+function openAdmin(){
+  closeAll(); $("ov").classList.add("on"); $("admin").classList.add("on");
+  const ok = sessionStorage.getItem("dp_admin")==="1";
+  $("aLogin").style.display = ok?"none":""; $("aPanel").style.display = ok?"":"none";
+  if(ok) tab(1);
+}
+function login(){
+  if($("aPass").value===ADMIN_PASSWORD){ sessionStorage.setItem("dp_admin","1"); $("aPass").value=""; $("aErr").textContent=""; openAdmin() }
+  else $("aErr").textContent="Parol noto'g'ri";
+}
+function tab(n){
+  [1,2,3].forEach(i=>{ $("p"+i).style.display=i===n?"":"none"; $("t"+i).classList.toggle("on",i===n) });
+  if(n===2) $("p2").innerHTML = products.length ? products.map(p=>`<div class="al">${pic(p)}<div><b>${esc(p.name)}</b><br>${p.size} m · ${fmt(p.price)}</div><button class="rm" onclick="delP('${p.id}')">O'chirish</button></div>`).join("") : "<p>Mahsulot yo'q</p>";
+  if(n===3){ const o=load("dp_orders",[]); $("p3").innerHTML = o.length ? o.map(x=>`<div class="ord"><b>${esc(x.name)}</b> · ${esc(x.phone)}<br>📍 ${esc(x.addr)}<br>${x.items.map(esc).join("<br>")}<br><b class="gt">${fmt(x.total)}</b> · <small>${x.date}</small></div>`).join("") : "<p>Buyurtma yo'q</p>" }
+}
+function readImg(inp){
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{ const im=new Image(); im.onload=()=>{
+    const c=document.createElement("canvas"), m=800, k=Math.min(1,m/Math.max(im.width,im.height));
+    c.width=im.width*k; c.height=im.height*k; c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    imgData=c.toDataURL("image/jpeg",.8); $("pPrev").src=imgData; $("pPrev").style.display="";
+  }; im.src=e.target.result };
+  r.readAsDataURL(f);
+}
+function addProduct(){
+  const name=$("pName").value.trim(), price=+$("pPrice").value;
+  if(!name||!price) return $("pErr").textContent="Nomi va narxini kiriting";
+  products.unshift({id:Date.now().toString(36),name,price,size:$("pSize").value,desc:$("pDesc").value.trim(),img:imgData});
+  try{ save("dp_products",products) }catch{ products.shift(); return $("pErr").textContent="Xotira to'ldi — kichikroq rasm tanlang" }
+  imgData=""; ["pName","pPrice","pDesc","pImg"].forEach(i=>$(i).value=""); $("pPrev").style.display="none"; $("pErr").textContent="";
+  renderGrid(); toast("Mahsulot qo'shildi ✓");
+}
+function delP(id){ if(!confirm("O'chirilsinmi?"))return; products=products.filter(p=>p.id!==id); save("dp_products",products); renderGrid(); renderCart(); tab(2) }
+
+renderSizes(); renderGrid(); renderCart();
+</script>
+</body>
+</html>
