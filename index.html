@@ -185,9 +185,10 @@ footer a{color:var(--w3);text-decoration:underline;cursor:pointer}
       <label>Rasm</label><input type="file" accept="image/*" id="pImg" onchange="readImg(this)">
       <img id="pPrev" class="prev" style="display:none">
       <label>Nomi</label><input id="pName" placeholder="Masalan: Atlas dasturxon">
-      <label>O'lcham (metr)</label><select id="pSize"></select>
+      <label>O'lcham (metr) — ro'yxatdan tanlang yoki yangisini yozing</label><input id="pSize" list="sizeList" placeholder="Masalan: 1.1, 2.4, 3"><datalist id="sizeList"></datalist>
       <label>Narxi (so'm)</label><input id="pPrice" type="number" placeholder="150000">
       <label>Tavsif</label><textarea id="pDesc" rows="2" placeholder="Qisqacha"></textarea>
+      <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="pStock" checked style="width:auto"> Mavjud (sotuvda bor)</label>
       <div class="err" id="pErr"></div>
       <button class="btn gold full" onclick="addProduct()">➕ Qo'shish</button>
     </div>
@@ -199,47 +200,54 @@ footer a{color:var(--w3);text-decoration:underline;cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script>
-/* ===================================================
-   ADMIN PAROLI — shu yerni o'zingiz o'zgartiring:
-   =================================================== */
-const ADMIN_PASSWORD = "admin123";
+/* Mahsulotlar va buyurtmalar shu server orqali saqlanadi (hamma telefonda bir xil).
+   Admin paroli va Telegram token serverda — bu faylda yo'q. */
+const API = location.hostname.endsWith("lovable.app") ? "/api/public/shop"
+  : "https://project--eb1b9a0a-3788-40c4-bca3-0fa32d6985f6-dev.lovable.app/api/public/shop";
 
-/* Dasturxon o'lchamlari — yangisini qo'shish uchun ro'yxatga yozing */
-const SIZES = ["1.1", "1.5", "1.8", "2"];
+/* Tayyor o'lchamlar (admin istalgan boshqa o'lchamni ham yoza oladi) */
+const BASE_SIZES = ["1.1", "1.5", "1.8", "2"];
+const sizesAll = () => [...new Set([...BASE_SIZES, ...products.map(p=>p.size)])].filter(Boolean).sort((a,b)=>parseFloat(a)-parseFloat(b));
+async function api(body){
+  const r = await fetch(API, body ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : {});
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error||"Xatolik");
+  return d;
+}
 
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n).toLocaleString("ru-RU").replace(/,/g," ") + " so'm";
 const load = (k,d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 const save = (k,v) => localStorage.setItem(k, JSON.stringify(v));
 
-let products = load("dp_products", []);
+let products = [];
 let cart = load("dp_cart", []);
 let filter = "all";
 let imgData = "";
 
 $("yr").textContent = new Date().getFullYear();
-$("pSize").innerHTML = SIZES.map(s=>`<option value="${s}">${s} m</option>`).join("");
+
 
 function toast(t){ const e=$("toast"); e.textContent=t; e.classList.add("on"); setTimeout(()=>e.classList.remove("on"),2000) }
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const pic = (p,cls="") => p.img ? `<img src="${p.img}" alt="${esc(p.name)}">` : `<div class="noimg">🧺</div>`;
+const pic = (p,cls="") => p.image ? `<img src="${p.image}" alt="${esc(p.name)}">` : `<div class="noimg">🧺</div>`;
 
 function renderSizes(){
-  $("sizes").innerHTML = ["all",...SIZES].map(s=>`<button class="sz ${filter===s?'on':''}" onclick="filter='${s}';renderSizes();renderGrid()">${s==='all'?'Hammasi':s+' m'}</button>`).join("");
+  $("sizes").innerHTML = ["all",...sizesAll()].map(s=>`<button class="sz ${filter===s?'on':''}" onclick="filter='${s}';renderSizes();renderGrid()">${s==='all'?'Hammasi':s+' m'}</button>`).join("");
 }
 function renderGrid(){
   const list = products.filter(p=>filter==="all"||p.size===filter);
   $("grid").innerHTML = list.length ? list.map(p=>`
     <div class="card">
-      <div class="ph">${pic(p)}<span class="tag">${p.size} m</span></div>
+      <div class="ph">${pic(p)}<span class="tag">${esc(p.size)} m</span>${p.in_stock?'':'<span class="tag" style="left:auto;right:12px;background:#7a1f1f;color:#fff">Mavjud emas</span>'}</div>
       <div class="info">
         <h3 class="wt">${esc(p.name)}</h3>
-        <p>${esc(p.desc||"")}</p>
+        <p>${esc(p.description||"")}</p>
         <div class="row"><span class="price gt">${fmt(p.price)}</span>
-        <button class="btn light" onclick="addCart('${p.id}')">Savatga</button></div>
+        ${p.in_stock?`<button class="btn light" onclick="addCart('${p.id}')">Savatga</button>`:`<button class="btn light" disabled style="opacity:.4;cursor:not-allowed">Tugagan</button>`}</div>
       </div>
     </div>`).join("")
-  : `<div class="empty"><div style="font-size:50px">🧺</div><p>Hozircha mahsulot yo'q. Admin orqali qo'shing.</p></div>`;
+  : `<div class="empty"><div style="font-size:50px">🧺</div><p>Hozircha mahsulot yo'q. Tez orada qo'shiladi.</p></div>`;
 }
 
 /* SAVAT */
@@ -249,7 +257,7 @@ function addCart(id){
   save("dp_cart",cart); renderCart(); toast("Savatga qo'shildi ✓");
 }
 function chQ(id,d){ const it=cart.find(c=>c.id===id); if(!it)return; it.q+=d; if(it.q<1) cart=cart.filter(c=>c.id!==id); save("dp_cart",cart); renderCart() }
-function cartItems(){ return cart.map(c=>({...c,p:products.find(p=>p.id===c.id)})).filter(c=>c.p) }
+function cartItems(){ return cart.map(c=>({...c,p:products.find(p=>p.id===c.id)})).filter(c=>c.p&&c.p.in_stock) }
 function total(){ return cartItems().reduce((s,c)=>s+c.p.price*c.q,0) }
 function renderCart(){
   const items = cartItems();
@@ -280,14 +288,15 @@ $("cPhone").addEventListener("input",e=>{
   let out="+998"; if(r.length) out+=" "+r.slice(0,2); if(r.length>2) out+=" "+r.slice(2,5); if(r.length>5) out+=" "+r.slice(5,7); if(r.length>7) out+=" "+r.slice(7,9);
   e.target.value = out;
 });
-function submitOrder(){
+async function submitOrder(){
   const name=$("cName").value.trim(), phone=$("cPhone").value.trim(), addr=$("cAddr").value.trim();
   if(!name) return $("cErr").textContent="Ismingizni kiriting";
   if(phone.replace(/\D/g,"").length!==12) return $("cErr").textContent="Telefon raqamni to'liq kiriting: +998 XX XXX XX XX";
   if(addr.length<5) return $("cErr").textContent="Manzilni kiriting";
-  const orders = load("dp_orders",[]);
-  orders.unshift({name,phone,addr,date:new Date().toLocaleString(),total:total(),items:cartItems().map(c=>`${c.p.name} (${c.p.size} m) × ${c.q}`)});
-  save("dp_orders",orders);
+  $("cErr").textContent="Yuborilmoqda...";
+  try{ await api({action:"order",name,phone,address:addr,items:cartItems().map(c=>({id:c.id,q:c.q}))}) }
+  catch(e){ return $("cErr").textContent=e.message }
+  $("cErr").textContent="";
   cart=[]; save("dp_cart",cart); renderCart();
   $("cName").value=""; $("cAddr").value=""; $("cPhone").value="+998 ";
   $("coForm").style.display="none"; $("coOk").style.display="";
@@ -296,18 +305,21 @@ function submitOrder(){
 /* ADMIN */
 function openAdmin(){
   closeAll(); $("ov").classList.add("on"); $("admin").classList.add("on");
-  const ok = sessionStorage.getItem("dp_admin")==="1";
+  const ok = !!sessionStorage.getItem("dp_pass");
   $("aLogin").style.display = ok?"none":""; $("aPanel").style.display = ok?"":"none";
   if(ok) tab(1);
 }
-function login(){
-  if($("aPass").value===ADMIN_PASSWORD){ sessionStorage.setItem("dp_admin","1"); $("aPass").value=""; $("aErr").textContent=""; openAdmin() }
-  else $("aErr").textContent="Parol noto'g'ri";
+const PASS = () => sessionStorage.getItem("dp_pass")||"";
+async function login(){
+  const pw=$("aPass").value;
+  try{ await api({action:"login",password:pw}); sessionStorage.setItem("dp_pass",pw); $("aPass").value=""; $("aErr").textContent=""; openAdmin() }
+  catch(e){ $("aErr").textContent=e.message }
 }
-function tab(n){
+async function tab(n){
   [1,2,3].forEach(i=>{ $("p"+i).style.display=i===n?"":"none"; $("t"+i).classList.toggle("on",i===n) });
-  if(n===2) $("p2").innerHTML = products.length ? products.map(p=>`<div class="al">${pic(p)}<div><b>${esc(p.name)}</b><br>${p.size} m · ${fmt(p.price)}</div><button class="rm" onclick="delP('${p.id}')">O'chirish</button></div>`).join("") : "<p>Mahsulot yo'q</p>";
-  if(n===3){ const o=load("dp_orders",[]); $("p3").innerHTML = o.length ? o.map(x=>`<div class="ord"><b>${esc(x.name)}</b> · ${esc(x.phone)}<br>📍 ${esc(x.addr)}<br>${x.items.map(esc).join("<br>")}<br><b class="gt">${fmt(x.total)}</b> · <small>${x.date}</small></div>`).join("") : "<p>Buyurtma yo'q</p>" }
+  if(n===1) $("sizeList").innerHTML = sizesAll().map(s=>`<option value="${s}">`).join("");
+  if(n===2) $("p2").innerHTML = products.length ? products.map(p=>`<div class="al">${pic(p)}<div><b>${esc(p.name)}</b><br>${esc(p.size)} m · ${fmt(p.price)}<br><label style="display:inline-flex;gap:6px;align-items:center;margin:4px 0 0;cursor:pointer"><input type="checkbox" style="width:auto" ${p.in_stock?'checked':''} onchange="setStock('${p.id}',this.checked)"> ${p.in_stock?'Mavjud':'Mavjud emas'}</label></div><button class="rm" onclick="delP('${p.id}')">O'chirish</button></div>`).join("") : "<p>Mahsulot yo'q</p>";
+  if(n===3){ $("p3").innerHTML="<p>Yuklanmoqda...</p>"; try{ const o=(await api({action:"orders",password:PASS()})).orders; $("p3").innerHTML = o.length ? o.map(x=>`<div class="ord"><b>${esc(x.name)}</b> · ${esc(x.phone)}<br>📍 ${esc(x.address)}<br>${x.items.map(i=>esc(`${i.name} (${i.size} m) × ${i.q}`)).join("<br>")}<br><b class="gt">${fmt(x.total)}</b> · <small>${new Date(x.created_at).toLocaleString()}</small></div>`).join("") : "<p>Buyurtma yo'q</p>" }catch(e){ $("p3").innerHTML=`<p>${esc(e.message)}</p>` } }
 }
 function readImg(inp){
   const f=inp.files[0]; if(!f) return;
@@ -319,17 +331,23 @@ function readImg(inp){
   }; im.src=e.target.result };
   r.readAsDataURL(f);
 }
-function addProduct(){
-  const name=$("pName").value.trim(), price=+$("pPrice").value;
-  if(!name||!price) return $("pErr").textContent="Nomi va narxini kiriting";
-  products.unshift({id:Date.now().toString(36),name,price,size:$("pSize").value,desc:$("pDesc").value.trim(),img:imgData});
-  try{ save("dp_products",products) }catch{ products.shift(); return $("pErr").textContent="Xotira to'ldi — kichikroq rasm tanlang" }
-  imgData=""; ["pName","pPrice","pDesc","pImg"].forEach(i=>$(i).value=""); $("pPrev").style.display="none"; $("pErr").textContent="";
-  renderGrid(); toast("Mahsulot qo'shildi ✓");
+async function addProduct(){
+  const name=$("pName").value.trim(), price=+$("pPrice").value, size=$("pSize").value.trim().replace(",",".").replace(/\s*m$/i,"");
+  if(!name||!price||!size) return $("pErr").textContent="Nomi, o'lchami va narxini kiriting";
+  $("pErr").textContent="Saqlanmoqda...";
+  try{ await api({action:"add",password:PASS(),product:{name,price:Math.round(price),size,description:$("pDesc").value.trim(),image:imgData,in_stock:$("pStock").checked}}) }
+  catch(e){ return $("pErr").textContent=e.message }
+  imgData=""; ["pName","pPrice","pDesc","pImg","pSize"].forEach(i=>$(i).value=""); $("pStock").checked=true; $("pPrev").style.display="none"; $("pErr").textContent="";
+  await refresh(); tab(1); toast("Mahsulot qo'shildi ✓ — hammaga ko'rinadi");
 }
-function delP(id){ if(!confirm("O'chirilsinmi?"))return; products=products.filter(p=>p.id!==id); save("dp_products",products); renderGrid(); renderCart(); tab(2) }
-
-renderSizes(); renderGrid(); renderCart();
+async function delP(id){ if(!confirm("O'chirilsinmi?"))return; try{ await api({action:"delete",password:PASS(),id}) }catch(e){ return toast(e.message) } await refresh(); tab(2) }
+async function setStock(id,v){ try{ await api({action:"stock",password:PASS(),id,in_stock:v}) }catch(e){ toast(e.message) } await refresh(); tab(2) }
+async function refresh(){
+  try{ products=(await api()).products }catch{ return }
+  renderSizes(); renderGrid(); renderCart();
+}
+renderSizes(); renderGrid(); renderCart(); refresh();
+setInterval(refresh, 20000);
 </script>
 </body>
 </html>
